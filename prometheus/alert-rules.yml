@@ -1,0 +1,28 @@
+groups:
+  - name: container_alerts
+    rules:
+      - alert: HighCpuUsage
+        expr: sum(rate(container_cpu_usage_seconds_total{image!="", name=~".+"}[5m])) by (name) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.name }} CPU usage is high"
+          description: "Container {{ $labels.name }} has been using more than 0.5 cores for 1 minute."
+
+      - alert: LowMemoryAvailable
+        expr: sum(container_memory_usage_bytes{image!="", name=~".+"}) by (name) > 500 * 1024 * 1024
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.name }} memory usage is high"
+          description: "Container {{ $labels.name }} has been using more than 500MB of memory for 1 minute."
+
+      - alert: ContainerRestarted
+        expr: increase(container_restarts_total{image!="", name=~".+"}[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.name }} has restarted"
+          description: "Container {{ $labels.name }} has restarted in the last 5 minutes."
